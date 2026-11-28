@@ -1,0 +1,97 @@
+package pages
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/button"
+	"ukiran.com/assurelab/ui/components/card"
+	"ukiran.com/assurelab/ui/layouts"
+)
+
+templ InspectorQueuePage(data models.TemplateData, instruments []models.Instrument) {
+	@layouts.Base("Inspection Queue — AssureLab", data) {
+		<main class="mx-auto max-w-5xl px-4 py-8">
+			<div class="border-b pb-4">
+				<h1 class="text-lg font-semibold tracking-tight">Inspection Queue</h1>
+				<p class="text-muted-foreground text-xs">
+					Review pending instruments, log calibration readings, or issue/revoke certificates.
+				</p>
+			</div>
+			if len(instruments) == 0 {
+				<div class="mt-6">
+					@card.Card() {
+						@card.Content() {
+							<p class="text-muted-foreground py-6 text-center text-xs">
+								No instruments in the system yet.
+							</p>
+						}
+					}
+				</div>
+			} else {
+				<div class="mt-6 overflow-x-auto border">
+					<table class="w-full text-left text-xs">
+						<thead class="border-b bg-muted/50 text-muted-foreground">
+							<tr>
+								<th class="px-3 py-2.5 font-medium">Tracking #</th>
+								<th class="px-3 py-2.5 font-medium">Instrument</th>
+								<th class="px-3 py-2.5 font-medium">Serial #</th>
+								<th class="px-3 py-2.5 font-medium">Owner</th>
+								<th class="px-3 py-2.5 font-medium">Status</th>
+								<th class="px-3 py-2.5 text-right font-medium">Actions</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y">
+							for _, inst := range instruments {
+								<tr>
+									<td class="px-3 py-2.5 font-mono">{ inst.TrackingNumber }</td>
+									<td class="px-3 py-2.5">
+										<div class="font-medium">{ inst.InstrumentName }</div>
+										<div class="text-muted-foreground">{ inst.ModelNumber }</div>
+									</td>
+									<td class="px-3 py-2.5 font-mono">{ inst.SerialNumber }</td>
+									<td class="px-3 py-2.5">{ inst.OwnerName }</td>
+									<td class="px-3 py-2.5">
+										@statusBadge(inst.Status)
+									</td>
+									<td class="px-3 py-2.5 text-right">
+										if inst.Status == models.StatusPending {
+											@button.Button(button.Props{
+												Size: button.SizeSm,
+												Href: "/inspector/instruments/" + inst.ID + "/review",
+											}) {
+												Review
+											}
+										} else if inst.Status == models.StatusApproved && inst.CertificateID != "" {
+											<div class="inline-flex items-center gap-2">
+												<a
+													href={ templ.SafeURL("/verify/" + inst.CertificateID) }
+													class="underline underline-offset-4"
+												>
+													Verify
+												</a>
+												<form
+													action={ templ.SafeURL("/inspector/certificates/" + inst.CertificateID + "/revoke") }
+													method="POST"
+													class="inline"
+												>
+													@button.Button(button.Props{
+														Variant: button.VariantDestructive,
+														Size:    button.SizeSm,
+														Type:    button.TypeSubmit,
+													}) {
+														Revoke
+													}
+												</form>
+											</div>
+										} else {
+											<span class="text-muted-foreground">—</span>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</main>
+	}
+}
