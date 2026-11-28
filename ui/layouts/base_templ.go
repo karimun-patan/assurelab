@@ -126,7 +126,7 @@ func Base(title string, data models.TemplateData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<img src=\"/assets/img/logo.png\" alt=\"\" aria-hidden=\"true\" class=\"pointer-events-none fixed right-5 bottom-0 z-0 h-48 w-48 select-none object-contain\"></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

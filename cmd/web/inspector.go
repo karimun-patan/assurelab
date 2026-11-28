@@ -49,12 +49,16 @@ func (app *application) reviewInstrumentPageHandler(
 		return
 	}
 
+	interval := inst.CalibrationIntervalDays
+	if interval <= 0 {
+		interval = 365
+	}
 	today := time.Now().Format("2006-01-02")
-	nextYear := time.Now().AddDate(1, 0, 0).Format("2006-01-02")
+	defaultExpiry := time.Now().AddDate(0, 0, interval).Format("2006-01-02")
 
 	data := app.NewTemplateData(r)
-	if err := pages.ReviewInstrumentPage(data, *inst, today, nextYear).Render(
-		r.Context(), w); err != nil {
+	if err := pages.ReviewInstrumentPage(data, *inst, today, defaultExpiry).
+		Render(r.Context(), w); err != nil {
 		app.serverError(w, r, err)
 	}
 }

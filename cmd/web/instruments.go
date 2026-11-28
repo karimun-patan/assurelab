@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 
 	"ukiran.com/assurelab/internal/models"
@@ -48,12 +49,33 @@ func (app *application) createInstrumentPostHandler(
 		return
 	}
 
+	intervalDays := 365
+	if rawDays := strings.TrimSpace(
+		r.PostFormValue("calibration_interval_days"),
+	); rawDays != "" {
+		if parsed, err := strconv.Atoi(rawDays); err == nil && parsed > 0 {
+			intervalDays = parsed
+		}
+	}
+
 	inst := &models.Instrument{
-		InstrumentName: strings.TrimSpace(r.PostFormValue("instrument_name")),
-		ModelNumber:    strings.TrimSpace(r.PostFormValue("model_number")),
-		SerialNumber:   strings.TrimSpace(r.PostFormValue("serial_number")),
-		OwnerName:      strings.TrimSpace(r.PostFormValue("owner_name")),
-		SubmittedBy:    app.contextGetUser(r).ID,
+		InstrumentName: strings.TrimSpace(
+			r.PostFormValue("instrument_name"),
+		),
+		ModelNumber: strings.TrimSpace(
+			r.PostFormValue("model_number"),
+		),
+		SerialNumber: strings.TrimSpace(
+			r.PostFormValue("serial_number"),
+		),
+		OwnerName: strings.TrimSpace(
+			r.PostFormValue("owner_name"),
+		),
+		TargetSpec: strings.TrimSpace(
+			r.PostFormValue("target_spec"),
+		),
+		CalibrationIntervalDays: intervalDays,
+		SubmittedBy:             app.contextGetUser(r).ID,
 	}
 
 	if inst.InstrumentName == "" || inst.ModelNumber == "" ||

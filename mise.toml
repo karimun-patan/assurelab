@@ -1,9 +1,9 @@
 [tools]
 go = "latest"
-golangci-lint = "latest"
-staticcheck = "latest"
+# golangci-lint = "latest"
+# staticcheck = "latest"
 "go:github.com/jackc/tern/v2" = "latest"
-"go:github.com/bokwoon95/wgo" = "latest"
+# "go:github.com/bokwoon95/wgo" = "latest"
 "go:github.com/a-h/templ/cmd/templ" = "v0.3.1118"
 
 [env]
@@ -12,6 +12,8 @@ _.file = ".env"
 # Default local dev values (overridden by .env, Docker Compose, or Cloud env vars)
 TERN_CONFIG = "db/migrations/tern.conf"
 TERN_MIGRATIONS = "db/migrations"
+
+# --- Module & Code Quality ---
 
 [tasks.tidy]
 description = "Tidy module dependencies and format code"
@@ -47,9 +49,7 @@ run = "golangci-lint run ./..."
 description = "Automatic refactors and formatting"
 run = "golangci-lint run --fix ./..."
 
-[tasks.migrate]
-description = "Run database migrations up"
-run = "tern migrate --config $TERN_CONFIG --migrations $TERN_MIGRATIONS --conn-string $POSTGRES_DSN"
+# --- Local Dev & Build ---
 
 [tasks.run]
 description = "Run the app with wgo"
@@ -62,22 +62,39 @@ wgo -file=.go -file=.templ -xfile=_templ.go \
   templ generate ./ui/... :: go run ./cmd/web -db-dsn="$POSTGRES_DSN" $@
 """
 
-# Postgres Migrations with jackc/tern tasks
+[tasks.build]
+description = "Generate UI assets and build the Go binary"
+depends = ["ui:generate"]
+run = [
+  "mkdir -p bin",
+  "go build -o bin/assurelab ./cmd/web",
+]
+
+[tasks."build:deploy"]
+description = "Generate templ files and build the Go binary using pre-built CSS"
+depends = ["ui:templ"]
+run = [
+  "mkdir -p bin",
+  "go build -o bin/assurelab ./cmd/web",
+]
+
+# --- Database Migrations (jackc/tern) ---
+
 [tasks."db:status"]
 description = "Show current migration status"
-run = "tern status --config \"$TERN_CONFIG\" --migrations \"$TERN_MIGRATIONS\""
+run = 'tern status --config "$TERN_CONFIG" --migrations "$TERN_MIGRATIONS"'
 
 [tasks."db:migrate"]
 description = "Apply all pending database migrations"
-run = "tern migrate --config \"$TERN_CONFIG\" --migrations \"$TERN_MIGRATIONS\""
+run = 'tern migrate --config "$TERN_CONFIG" --migrations "$TERN_MIGRATIONS"'
 
 [tasks."db:down"]
 description = "Roll back 1 migration step"
-run = "tern migrate --config \"$TERN_CONFIG\" --migrations \"$TERN_MIGRATIONS\" --destination -1"
+run = 'tern migrate --config "$TERN_CONFIG" --migrations "$TERN_MIGRATIONS" --destination -1'
 
 [tasks."db:redo"]
 description = "Roll back 1 migration step and re-apply it"
-run = "tern migrate --config \"$TERN_CONFIG\" --migrations \"$TERN_MIGRATIONS\" --destination -+1"
+run = 'tern migrate --config "$TERN_CONFIG" --migrations "$TERN_MIGRATIONS" --destination -+1'
 
 [tasks."db:reset"]
 description = "Roll back all migrations and re-apply from scratch (local dev)"
@@ -88,7 +105,13 @@ tern migrate --config "$TERN_CONFIG" --migrations "$TERN_MIGRATIONS"
 
 [tasks."db:new"]
 description = "Create a new numbered SQL migration file (pass name as arg)"
-run = "tern new --migrations \"$TERN_MIGRATIONS\" \"$1\""
+run = 'tern new --migrations "$TERN_MIGRATIONS" "$1"'
+
+# --- UI Assets ---
+
+[tasks."ui:templ"]
+description = "Generate templ Go files only"
+run = "templ generate"
 
 [tasks."ui:css"]
 description = "Compile Tailwind CSS to assets/css/output.css"
@@ -102,7 +125,4 @@ run = "npx tailwindcss -i assets/css/globals.css -o assets/css/output.css --watc
 
 [tasks."ui:generate"]
 description = "Regenerate templ files and rebuild CSS"
-run = [
-  "templ generate",
-  "mise run ui:css",
-]
+depends = ["ui:templ", "ui:css"]
