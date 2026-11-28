@@ -1,0 +1,1 @@
+go run ./cmd/web -db-dsn $env:POSTGRES_DSN @args
