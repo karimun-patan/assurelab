@@ -55,9 +55,12 @@ func run(logger *slog.Logger) error {
 	sessionManager.Lifetime = 12 * time.Hour
 
 	app := &application{
-		debugMode:      cfg.Env == "development",
-		config:         cfg,
-		models:         models.NewModels(db),
+		debugMode: cfg.Env == "development",
+		config:    cfg,
+		models: models.NewModels( // TODO: refactor
+			db,
+			getEnv("CERT_HMAC_SECRET", "dev-hackathon-secret-change-me"),
+		),
 		logger:         logger,
 		sessionManager: sessionManager,
 	}

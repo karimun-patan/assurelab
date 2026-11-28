@@ -1,0 +1,162 @@
+package pages
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/button"
+	"ukiran.com/assurelab/ui/components/card"
+	"ukiran.com/assurelab/ui/components/field"
+	"ukiran.com/assurelab/ui/components/input"
+	"ukiran.com/assurelab/ui/layouts"
+)
+
+templ ReviewInstrumentPage(data models.TemplateData, inst models.Instrument, today, nextYear string) {
+	@layouts.Base("Review "+inst.TrackingNumber+" — AssureLab", data) {
+		<main class="mx-auto max-w-2xl space-y-6 px-4 py-8">
+			<div class="flex items-center justify-between border-b pb-4">
+				<div>
+					<p class="text-muted-foreground font-mono text-xs">
+						{ inst.TrackingNumber }
+					</p>
+					<h1 class="text-lg font-semibold tracking-tight">
+						{ inst.InstrumentName } ({ inst.ModelNumber })
+					</h1>
+					<p class="text-muted-foreground text-xs">
+						Serial: <span class="font-mono">{ inst.SerialNumber }</span> · Client: { inst.OwnerName }
+					</p>
+				</div>
+				@button.Button(button.Props{
+					Variant: button.VariantGhost,
+					Size:    button.SizeSm,
+					Href:    "/inspector/queue",
+				}) {
+					← Back to Queue
+				}
+			</div>
+			@card.Card() {
+				@card.Header() {
+					@card.Title() {
+						Approve & Issue Certificate
+					}
+					@card.Description() {
+						Enter calibration readings. Approval signs the payload with HMAC-SHA256 and generates a QR certificate PDF.
+					}
+				}
+				@card.Content() {
+					<form
+						action={ templ.SafeURL("/inspector/instruments/" + inst.ID + "/approve") }
+						method="POST"
+						class="flex flex-col gap-4"
+					>
+						<div class="grid gap-4 sm:grid-cols-2">
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "calibration_date"}) {
+									Calibration Date
+								}
+								@input.Input(input.Props{
+									ID:       "calibration_date",
+									Name:     "calibration_date",
+									Type:     "date",
+									Value:    today,
+									Required: true,
+								})
+							}
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "expiry_date"}) {
+									Expiry Date
+								}
+								@input.Input(input.Props{
+									ID:       "expiry_date",
+									Name:     "expiry_date",
+									Type:     "date",
+									Value:    nextYear,
+									Required: true,
+								})
+							}
+						</div>
+						<div class="grid gap-4 sm:grid-cols-3">
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "reference_standard"}) {
+									Reference Standard
+								}
+								@input.Input(input.Props{
+									ID:          "reference_standard",
+									Name:        "reference_standard",
+									Required:    true,
+									Placeholder: "10.000 V DC",
+								})
+							}
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "measured_value"}) {
+									Measured Reading
+								}
+								@input.Input(input.Props{
+									ID:          "measured_value",
+									Name:        "measured_value",
+									Required:    true,
+									Placeholder: "10.001 V DC",
+								})
+							}
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "tolerance"}) {
+									Tolerance
+								}
+								@input.Input(input.Props{
+									ID:          "tolerance",
+									Name:        "tolerance",
+									Required:    true,
+									Placeholder: "±0.005 V",
+								})
+							}
+						</div>
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "notes"}) {
+								Inspector Notes
+							}
+							@input.Input(input.Props{
+								ID:          "notes",
+								Name:        "notes",
+								Placeholder: "Ambient 22.4°C, 48% RH — within factory spec",
+							})
+						}
+						<div class="flex justify-end pt-2">
+							@button.Button(button.Props{Type: button.TypeSubmit}) {
+								Approve & Sign Certificate
+							}
+						</div>
+					</form>
+				}
+			}
+			@card.Card() {
+				@card.Header() {
+					@card.Title() {
+						Reject Instrument
+					}
+					@card.Description() {
+						Return this intake to the technician with a rejection note.
+					}
+				}
+				@card.Content() {
+					<form
+						action={ templ.SafeURL("/inspector/instruments/" + inst.ID + "/reject") }
+						method="POST"
+						class="flex flex-col gap-3 sm:flex-row"
+					>
+						<div class="flex-1">
+							@input.Input(input.Props{
+								Name:        "rejection_reason",
+								Placeholder: "Reason (e.g., Zero-offset drift out of tolerance)",
+								Required:    true,
+							})
+						</div>
+						@button.Button(button.Props{
+							Variant: button.VariantDestructive,
+							Type:    button.TypeSubmit,
+						}) {
+							Reject
+						}
+					</form>
+				}
+			}
+		</main>
+	}
+}

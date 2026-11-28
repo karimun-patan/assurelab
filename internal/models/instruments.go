@@ -3,10 +3,12 @@ package models
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"time"
 	"uuid"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -113,4 +115,101 @@ func (m InstrumentModel) ListByUser(
 		list = append(list, inst)
 	}
 	return list, rows.Err()
+}
+
+func (m InstrumentModel) GetByID(
+	ctx context.Context, id string,
+) (*Instrument, error) {
+	query := `
+		SELECT
+			i.id, i.tracking_number, i.instrument_name, i.model_number,
+			i.serial_number, i.owner_name, i.status, i.rejection_reason,
+			i.submitted_by, i.created_at, COALESCE(c.id, '')
+		FROM instruments i
+		LEFT JOIN certificates c ON c.instrument_id = i.id
+		WHERE i.id = $1
+	`
+
+	ctx, cancel := context.WithTimeout(ctx, defaultDBTimeout)
+	defer cancel()
+
+	var inst Instrument
+	err := m.DB.QueryRow(ctx, query, id).Scan(
+		&inst.ID,
+		&inst.TrackingNumber, &inst.InstrumentName, &inst.ModelNumber,
+		&inst.SerialNumber, &inst.OwnerName, &inst.Status, &inst.RejectionReason,
+		&inst.SubmittedBy, &inst.CreatedAt, &inst.CertificateID,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrRecordNotFound
+		}
+		return nil, err
+	}
+	return &inst, nil
+}
+
+func (m InstrumentModel) ListForInspector(
+	ctx context.Context,
+) ([]Instrument, error) {
+	query := `
+		SELECT
+			i.id, i.tracking_number, i.instrument_name, i.model_number,
+			i.serial_number, i.owner_name, i.status, i.rejection_reason,
+			i.submitted_by, i.created_at, COALESCE(c.id, '')
+		FROM instruments i
+		LEFT JOIN certificates c ON c.instrument_id = i.id
+		ORDER BY (i.status = 'PENDING') DESC, i.created_at DESC
+	`
+
+	ctx, cancel := context.WithTimeout(ctx, defaultDBTimeout)
+	defer cancel()
+
+	rows, err := m.DB.Query(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var list []Instrument
+	for rows.Next() {
+		var inst Instrument
+		err := rows.Scan(
+			&inst.ID,
+			&inst.TrackingNumber,
+			&inst.InstrumentName,
+			&inst.ModelNumber,
+			&inst.SerialNumber,
+			&inst.OwnerName,
+			&inst.Status,
+			&inst.RejectionReason,
+			&inst.SubmittedBy,
+			&inst.CreatedAt,
+			&inst.CertificateID,
+		)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, inst)
+	}
+	return list, rows.Err()
+}
+
+func (m InstrumentModel) Reject(ctx context.Context, id, reason string) error {
+	query := `
+		UPDATE instruments
+		SET status = $1, rejection_reason = $2
+		WHERE id = $3 AND status = 'PENDING'
+	`
+	ctx, cancel := context.WithTimeout(ctx, defaultDBTimeout)
+	defer cancel()
+
+	tag, err := m.DB.Exec(ctx, query, StatusRejected, reason, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrRecordNotFound
+	}
+	return nil
 }
