@@ -1,9 +1,9 @@
 [tools]
 go = "latest"
-golangci-lint = "latest"
-staticcheck = "latest"
+# golangci-lint = "latest"
+# staticcheck = "latest"
 "go:github.com/jackc/tern/v2" = "latest"
-"go:github.com/bokwoon95/wgo" = "latest"
+# "go:github.com/bokwoon95/wgo" = "latest"
 "go:github.com/a-h/templ/cmd/templ" = "v0.3.1118"
 
 [env]
@@ -67,7 +67,7 @@ description = "Generate UI assets and build the Go binary"
 depends = ["ui:generate"]
 run = [
   "mkdir -p bin",
-  "go build -o bin/web ./cmd/web",
+  "go build -o bin/assurelab ./cmd/web",
 ]
 
 # Postgres Migrations with jackc/tern tasks
