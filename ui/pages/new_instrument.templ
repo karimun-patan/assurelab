@@ -67,6 +67,29 @@ templ NewInstrumentPage(data models.TemplateData) {
 								Placeholder: "Apex Precision Labs",
 							})
 						}
+						<div class="grid gap-4 sm:grid-cols-2">
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "target_spec"}) {
+									Target Spec / Tolerance
+								}
+								@input.Input(input.Props{
+									ID:          "target_spec",
+									Name:        "target_spec",
+									Placeholder: "10.000 V DC ±0.005 V",
+								})
+							}
+							@field.Field() {
+								@field.Label(field.LabelProps{For: "calibration_interval_days"}) {
+									Calibration Interval (Days)
+								}
+								@input.Input(input.Props{
+									ID:    "calibration_interval_days",
+									Name:  "calibration_interval_days",
+									Type:  "number",
+									Value: "365",
+								})
+							}
+						</div>
 						<div class="flex items-center justify-end gap-2 pt-2">
 							@button.Button(button.Props{
 								Variant: button.VariantGhost,

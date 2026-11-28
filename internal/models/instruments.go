@@ -22,17 +22,19 @@ const (
 )
 
 type Instrument struct {
-	ID              string
-	TrackingNumber  string
-	InstrumentName  string
-	ModelNumber     string
-	SerialNumber    string
-	OwnerName       string
-	Status          InstrumentStatus
-	RejectionReason string
-	SubmittedBy     string
-	CreatedAt       time.Time
-	CertificateID   string // populated via LEFT JOIN when approved
+	ID                      string
+	TrackingNumber          string
+	InstrumentName          string
+	ModelNumber             string
+	SerialNumber            string
+	OwnerName               string
+	TargetSpec              string
+	CalibrationIntervalDays int
+	Status                  InstrumentStatus
+	RejectionReason         string
+	SubmittedBy             string
+	CreatedAt               time.Time
+	CertificateID           string
 }
 
 type InstrumentModel struct {
@@ -51,13 +53,17 @@ func (m InstrumentModel) Insert(
 	inst.ID = uuid.New().String()
 	inst.TrackingNumber = generateTrackingNumber()
 	inst.Status = StatusPending
+	if inst.CalibrationIntervalDays <= 0 {
+		inst.CalibrationIntervalDays = 365
+	}
 
 	query := `
 		INSERT INTO instruments (
 			id, tracking_number, instrument_name, model_number,
-			serial_number, owner_name, status, submitted_by
+			serial_number, owner_name, target_spec, calibration_interval_days,
+			status, submitted_by
 		)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING created_at
 	`
 
@@ -66,9 +72,17 @@ func (m InstrumentModel) Insert(
 
 	return m.DB.QueryRow(
 		ctx,
-		query, inst.ID, inst.TrackingNumber,
-		inst.InstrumentName, inst.ModelNumber, inst.SerialNumber,
-		inst.OwnerName, inst.Status, inst.SubmittedBy,
+		query,
+		inst.ID,
+		inst.TrackingNumber,
+		inst.InstrumentName,
+		inst.ModelNumber,
+		inst.SerialNumber,
+		inst.OwnerName,
+		inst.TargetSpec,
+		inst.CalibrationIntervalDays,
+		inst.Status,
+		inst.SubmittedBy,
 	).Scan(&inst.CreatedAt)
 }
 

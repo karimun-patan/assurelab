@@ -1,6 +1,8 @@
 package pages
 
 import (
+	"strconv"
+
 	"ukiran.com/assurelab/internal/models"
 	"ukiran.com/assurelab/ui/components/button"
 	"ukiran.com/assurelab/ui/components/card"
@@ -31,6 +33,23 @@ templ ReviewInstrumentPage(data models.TemplateData, inst models.Instrument, tod
 				}) {
 					← Back to Queue
 				}
+			</div>
+			<div class="border bg-muted/40 p-4 text-xs">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<span class="text-muted-foreground">Requested Target Spec / Tolerance: </span>
+						<span class="font-mono font-medium">
+							if inst.TargetSpec != "" {
+								{ inst.TargetSpec }
+							} else {
+								Not specified by technician
+							}
+						</span>
+					</div>
+					<span class="text-muted-foreground">
+						Requested Interval: <strong class="text-foreground">{ strconv.Itoa(inst.CalibrationIntervalDays) } days</strong>
+					</span>
+				</div>
 			</div>
 			@card.Card() {
 				@card.Header() {
