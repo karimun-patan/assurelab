@@ -1,0 +1,64 @@
+package pages
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/card"
+	"ukiran.com/assurelab/ui/layouts"
+)
+
+templ HomePage(data models.TemplateData) {
+	@layouts.Base("AssureLab", data) {
+		@homePageContent(data)
+	}
+}
+
+templ homePageContent(data models.TemplateData) {
+	<main class="mx-auto max-w-5xl px-4 py-8">
+		<div class="border-b pb-6">
+			<h1 class="text-xl font-semibold tracking-tight">
+				Instrument Verification
+			</h1>
+			<p class="text-muted-foreground mt-1 text-xs">
+				Track instrument intake, verification test runs, and inspector sign-off.
+			</p>
+		</div>
+		<div class="mt-6 grid gap-4 md:grid-cols-3">
+			@card.Card() {
+				@card.Header() {
+					@card.Title() {
+						Intake
+					}
+					@card.Description() {
+						Register serial number, model, and calibration baseline.
+					}
+				}
+			}
+			@card.Card() {
+				@card.Header() {
+					@card.Title() {
+						Verification
+					}
+					@card.Description() {
+						Log test readings against pass/fail tolerances per run.
+					}
+				}
+			}
+			@card.Card() {
+				@card.Header() {
+					@card.Title() {
+						Sign-off
+					}
+					@card.Description() {
+						Inspect results, approve release, or return for re-test.
+					}
+				}
+			}
+		</div>
+		<div class="mt-6 flex flex-col justify-between gap-2 border p-4 text-xs sm:flex-row sm:items-center">
+			<span class="font-medium">Workflow stages</span>
+			<span class="text-muted-foreground">
+				Intake → Verification → Inspector Review → Released
+			</span>
+		</div>
+	</main>
+}

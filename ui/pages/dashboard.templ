@@ -1,0 +1,106 @@
+package pages
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/badge"
+	"ukiran.com/assurelab/ui/components/button"
+	"ukiran.com/assurelab/ui/components/card"
+	"ukiran.com/assurelab/ui/layouts"
+)
+
+templ DashboardPage(data models.TemplateData, instruments []models.Instrument) {
+	@layouts.Base("Dashboard — AssureLab", data) {
+		<main class="mx-auto max-w-5xl px-4 py-8">
+			<div class="flex items-center justify-between border-b pb-4">
+				<div>
+					<h1 class="text-lg font-semibold tracking-tight">Technician Dashboard</h1>
+					<p class="text-muted-foreground text-xs">
+						Submitted instruments and calibration status.
+					</p>
+				</div>
+				@button.Button(button.Props{
+					Size: button.SizeSm,
+					Href: "/instruments/new",
+				}) {
+					+ New Instrument
+				}
+			</div>
+			if len(instruments) == 0 {
+				<div class="mt-6">
+					@card.Card() {
+						@card.Content() {
+							<p class="text-muted-foreground py-6 text-center text-xs">
+								No instruments submitted yet. Click "+ New Instrument" to log your first intake.
+							</p>
+						}
+					}
+				</div>
+			} else {
+				<div class="mt-6 overflow-x-auto border">
+					<table class="w-full text-left text-xs">
+						<thead class="border-b bg-muted/50 text-muted-foreground">
+							<tr>
+								<th class="px-3 py-2.5 font-medium">Tracking #</th>
+								<th class="px-3 py-2.5 font-medium">Instrument</th>
+								<th class="px-3 py-2.5 font-medium">Serial #</th>
+								<th class="px-3 py-2.5 font-medium">Owner</th>
+								<th class="px-3 py-2.5 font-medium">Status</th>
+								<th class="px-3 py-2.5 text-right font-medium">Certificate</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y">
+							for _, inst := range instruments {
+								<tr>
+									<td class="px-3 py-2.5 font-mono">{ inst.TrackingNumber }</td>
+									<td class="px-3 py-2.5">
+										<div class="font-medium">{ inst.InstrumentName }</div>
+										<div class="text-muted-foreground">{ inst.ModelNumber }</div>
+									</td>
+									<td class="px-3 py-2.5 font-mono">{ inst.SerialNumber }</td>
+									<td class="px-3 py-2.5">{ inst.OwnerName }</td>
+									<td class="px-3 py-2.5">
+										@statusBadge(inst.Status)
+										if inst.Status == models.StatusRejected && inst.RejectionReason != "" {
+											<div class="text-destructive mt-1">{ inst.RejectionReason }</div>
+										}
+									</td>
+									<td class="px-3 py-2.5 text-right">
+										if inst.CertificateID != "" {
+											<div class="inline-flex items-center gap-2">
+												<a href={ templ.SafeURL("/verify/" + inst.CertificateID) } class="underline underline-offset-4">
+													Verify
+												</a>
+												<a href={ templ.SafeURL("/certificates/" + inst.CertificateID + "/download") } class="underline underline-offset-4">
+													PDF
+												</a>
+											</div>
+										} else {
+											<span class="text-muted-foreground">—</span>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</main>
+	}
+}
+
+templ statusBadge(status models.InstrumentStatus) {
+	switch status {
+		case models.StatusApproved:
+			@badge.Badge(badge.Props{Variant: badge.VariantDefault}) {
+				APPROVED
+			}
+		case models.StatusRejected, models.StatusRevoked:
+			@badge.Badge(badge.Props{Variant: badge.VariantDestructive}) {
+				{ string(status) }
+			}
+		default:
+			@badge.Badge(badge.Props{Variant: badge.VariantSecondary}) {
+				{ string(status) }
+			}
+	}
+}

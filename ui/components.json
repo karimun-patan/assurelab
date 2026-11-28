@@ -1,0 +1,21 @@
+{
+  "scripts": {
+    "dir": "assets/js",
+    "path": "/assets/js"
+  },
+  "$schema": "https://shadcn-templ.com/schema/components.json",
+  "style": "base-lyra",
+  "tailwind": {
+    "css": "assets/css/globals.css",
+    "baseColor": "olive",
+    "cssVariables": true
+  },
+  "rtl": false,
+  "iconLibrary": "phosphor",
+  "menuColor": "default",
+  "menuAccent": "bold",
+  "aliases": {
+    "components": "ukiran.com/assurelab/ui/components",
+    "utils": "ukiran.com/assurelab/ui/utils"
+  }
+}

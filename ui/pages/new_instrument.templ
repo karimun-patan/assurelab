@@ -1,0 +1,88 @@
+package pages
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/button"
+	"ukiran.com/assurelab/ui/components/card"
+	"ukiran.com/assurelab/ui/components/field"
+	"ukiran.com/assurelab/ui/components/input"
+	"ukiran.com/assurelab/ui/layouts"
+)
+
+templ NewInstrumentPage(data models.TemplateData) {
+	@layouts.Base("New Instrument — AssureLab", data) {
+		<main class="mx-auto max-w-xl px-4 py-8">
+			@card.Card() {
+				@card.Header() {
+					@card.Title() {
+						Register Instrument for Verification
+					}
+					@card.Description() {
+						Enter equipment details to generate a tracking ID and queue for inspection.
+					}
+				}
+				@card.Content() {
+					<form action="/instruments" method="POST" class="flex flex-col gap-4">
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "instrument_name"}) {
+								Instrument Name
+							}
+							@input.Input(input.Props{
+								ID:          "instrument_name",
+								Name:        "instrument_name",
+								Required:    true,
+								Placeholder: "Digital Multimeter",
+							})
+						}
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "model_number"}) {
+								Model Number
+							}
+							@input.Input(input.Props{
+								ID:          "model_number",
+								Name:        "model_number",
+								Required:    true,
+								Placeholder: "Fluke 87V",
+							})
+						}
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "serial_number"}) {
+								Serial Number
+							}
+							@input.Input(input.Props{
+								ID:          "serial_number",
+								Name:        "serial_number",
+								Required:    true,
+								Placeholder: "SN-9482710",
+							})
+						}
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "owner_name"}) {
+								Client / Owner Name
+							}
+							@input.Input(input.Props{
+								ID:          "owner_name",
+								Name:        "owner_name",
+								Required:    true,
+								Placeholder: "Apex Precision Labs",
+							})
+						}
+						<div class="flex items-center justify-end gap-2 pt-2">
+							@button.Button(button.Props{
+								Variant: button.VariantGhost,
+								Href:    "/dashboard",
+							}) {
+								Cancel
+							}
+							@button.Button(button.Props{
+								Type: button.TypeSubmit,
+							}) {
+								Submit Intake
+							}
+						</div>
+					</form>
+				}
+			}
+		</main>
+	}
+}

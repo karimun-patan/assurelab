@@ -1,0 +1,51 @@
+package partials
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/button"
+)
+
+templ Nav(data models.TemplateData) {
+	<header class="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
+		<div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+			<a href="/" class="text-sm font-semibold tracking-tight">AssureLab</a>
+			<nav class="flex items-center gap-2">
+				if data.IsAuthenticated {
+					if data.User.Role == models.RoleInspector {
+						@button.Button(button.Props{
+							Variant: button.VariantGhost,
+							Size:    button.SizeSm,
+							Href:    "/inspector/queue",
+						}) {
+							Inspection Queue
+						}
+					} else {
+						@button.Button(button.Props{
+							Variant: button.VariantGhost,
+							Size:    button.SizeSm,
+							Href:    "/dashboard",
+						}) {
+							Dashboard
+						}
+					}
+					<form action="/logout" method="POST" class="inline">
+						@button.Button(button.Props{
+							Variant: button.VariantGhost,
+							Size:    button.SizeSm,
+							Type:    button.TypeSubmit,
+						}) {
+							Log out
+						}
+					</form>
+				} else {
+					@button.Button(button.Props{
+						Size: button.SizeSm,
+						Href: "/login",
+					}) {
+						Log in
+					}
+				}
+			</nav>
+		</div>
+	</header>
+}
