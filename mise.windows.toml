@@ -1,0 +1,122 @@
+# Windows (PowerShell) version of the upstream mise.toml.
+# Upstream mise.toml / mise.local.toml stay untouched; this file adds/overrides on top.
+# TERN_CONFIG, TERN_MIGRATIONS and .env loading come from mise.toml.
+# POSTGRES_DSN must be in your .env file.
+#
+# Activate with:  $env:MISE_ENV = "windows"   (or per command:  mise -E windows run dev)
+
+[tools]
+go = "latest"
+golangci-lint = "latest"
+staticcheck = "latest"
+"go:github.com/jackc/tern/v2" = "latest"
+"go:github.com/bokwoon95/wgo" = "latest"
+"go:github.com/a-h/templ/cmd/templ" = "v0.3.1118"
+# Needed for the Tailwind CSS tasks (ui:*). Remove if Node.js is already installed globally.
+node = "lts"
+
+[tasks.tidy]
+description = "Tidy module dependencies and format code"
+shell = "powershell -NoProfile -Command"
+run = [
+  "Write-Host '> Tidying module dependencies...'",
+  "go mod tidy",
+  "Write-Host '> Verifying module dependencies...'",
+  "go mod verify",
+  "Write-Host '> Formatting .go files...'",
+  "go fmt ./...",
+]
+
+[tasks.audit]
+description = "Run quality control checks"
+shell = "powershell -NoProfile -Command"
+run = [
+  "Write-Host '> Checking module dependencies...'",
+  "go mod tidy -diff",
+  "go mod verify",
+  "Write-Host '> Vetting code...'",
+  "go vet ./...",
+  "staticcheck ./...",
+  "Write-Host '> Running tests...'",
+  "go test -race -vet=off ./...",
+]
+
+[tasks.ci-lint]
+description = "Comprehensive golangci-lint"
+shell = "powershell -NoProfile -Command"
+run = "golangci-lint run ./..."
+
+[tasks.ci-fix]
+description = "Automatic refactors and formatting"
+shell = "powershell -NoProfile -Command"
+run = "golangci-lint run --fix ./..."
+
+[tasks.migrate]
+description = "Run database migrations up"
+shell = "powershell -NoProfile -Command"
+run = 'tern migrate --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS --conn-string $env:POSTGRES_DSN'
+
+[tasks.run]
+description = "Run the app with wgo"
+shell = "powershell -NoProfile -Command"
+run = 'wgo run ./cmd/web "-db-dsn=$env:POSTGRES_DSN"'
+
+[tasks.dev]
+description = "Live reload for development"
+shell = "powershell -NoProfile -Command"
+run = 'wgo "-file=.go" "-file=.templ" "-xfile=_templ.go" templ generate ./ui/... "::" go run ./cmd/web "-db-dsn=$env:POSTGRES_DSN"'
+
+# Postgres migrations with jackc/tern
+[tasks."db:status"]
+description = "Show current migration status"
+shell = "powershell -NoProfile -Command"
+run = 'tern status --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS'
+
+[tasks."db:migrate"]
+description = "Apply all pending database migrations"
+shell = "powershell -NoProfile -Command"
+run = 'tern migrate --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS'
+
+[tasks."db:down"]
+description = "Roll back 1 migration step"
+shell = "powershell -NoProfile -Command"
+run = 'tern migrate --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS --destination -1'
+
+[tasks."db:redo"]
+description = "Roll back 1 migration step and re-apply it"
+shell = "powershell -NoProfile -Command"
+run = 'tern migrate --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS --destination "-+1"'
+
+[tasks."db:reset"]
+description = "Roll back all migrations and re-apply from scratch (local dev)"
+shell = "powershell -NoProfile -Command"
+run = [
+  'tern migrate --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS --destination 0',
+  'tern migrate --config $env:TERN_CONFIG --migrations $env:TERN_MIGRATIONS',
+]
+
+[tasks."db:new"]
+description = "Create a new numbered SQL migration file (usage: mise run db:new add_users)"
+shell = "powershell -NoProfile -Command"
+run = 'tern new --migrations $env:TERN_MIGRATIONS {{arg(i=0, name="name")}}'
+
+# Tailwind CSS (npx.cmd avoids PowerShell blocking npx.ps1 via execution policy)
+[tasks."ui:css"]
+description = "Compile Tailwind CSS to assets/css/output.css"
+dir = "ui"
+shell = "powershell -NoProfile -Command"
+run = 'npx.cmd tailwindcss -i assets/css/globals.css -o assets/css/output.css --minify'
+
+[tasks."ui:css:watch"]
+description = "Watch and recompile Tailwind CSS"
+dir = "ui"
+shell = "powershell -NoProfile -Command"
+run = 'npx.cmd tailwindcss -i assets/css/globals.css -o assets/css/output.css --watch'
+
+[tasks."ui:generate"]
+description = "Regenerate templ files and rebuild CSS"
+shell = "powershell -NoProfile -Command"
+run = [
+  "templ generate",
+  "mise run ui:css",
+]
