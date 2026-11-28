@@ -39,10 +39,17 @@ templ Nav(data models.TemplateData) {
 					</form>
 				} else {
 					@button.Button(button.Props{
-						Size: button.SizeSm,
-						Href: "/login",
+						Variant: button.VariantGhost,
+						Size:    button.SizeSm,
+						Href:    "/login",
 					}) {
 						Log in
+					}
+					@button.Button(button.Props{
+						Size: button.SizeSm,
+						Href: "/register",
+					}) {
+						Create account
 					}
 				}
 			</nav>

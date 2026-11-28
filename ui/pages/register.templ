@@ -1,0 +1,75 @@
+package pages
+
+import (
+	"ukiran.com/assurelab/internal/models"
+	"ukiran.com/assurelab/ui/components/alert"
+	"ukiran.com/assurelab/ui/components/button"
+	"ukiran.com/assurelab/ui/components/card"
+	"ukiran.com/assurelab/ui/components/field"
+	"ukiran.com/assurelab/ui/components/input"
+	"ukiran.com/assurelab/ui/layouts"
+)
+
+templ RegisterPage(data models.TemplateData) {
+	{{
+		flash := data.Flash
+		data.Flash = ""
+	}}
+	@layouts.Base("Register — AssureLab", data) {
+		<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center bg-muted/40 px-4 py-8">
+			@card.Card(card.Props{Class: "w-full max-w-sm"}) {
+				@card.Header() {
+					@card.Title() {
+						Create Technician Account
+					}
+					@card.Description() {
+						Register to submit instruments for calibration verification.
+					}
+				}
+				@card.Content() {
+					if flash != "" {
+						<div class="mb-4">
+							@alert.Alert(alert.Props{Variant: alert.VariantDestructive}) {
+								@alert.Description() {
+									{ flash }
+								}
+							}
+						</div>
+					}
+					<form action="/register" method="POST" class="flex flex-col gap-4">
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "email"}) {
+								Email
+							}
+							@input.Input(input.Props{
+								ID:          "email",
+								Name:        "email",
+								Type:        "email",
+								Required:    true,
+								Placeholder: "tech@assurelab.local",
+							})
+						}
+						@field.Field() {
+							@field.Label(field.LabelProps{For: "password"}) {
+								Password
+							}
+							@input.Input(input.Props{
+								ID:          "password",
+								Name:        "password",
+								Type:        "password",
+								Required:    true,
+								Placeholder: "At least 8 characters",
+							})
+						}
+						@button.Button(button.Props{
+							Type:  button.TypeSubmit,
+							Class: "w-full",
+						}) {
+							Create Account
+						}
+					</form>
+				}
+			}
+		</div>
+	}
+}

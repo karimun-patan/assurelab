@@ -1,6 +1,8 @@
 package pages
 
 import (
+	"strings"
+
 	"ukiran.com/assurelab/internal/models"
 	"ukiran.com/assurelab/ui/components/alert"
 	"ukiran.com/assurelab/ui/components/button"
@@ -14,6 +16,8 @@ templ LoginPage(data models.TemplateData) {
 	{{
 		flash := data.Flash
 		data.Flash = ""
+		isSuccess := strings.Contains(strings.ToLower(flash), "created") ||
+			strings.Contains(strings.ToLower(flash), "logged out")
 	}}
 	@layouts.Base("Log in — AssureLab", data) {
 		<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center bg-muted/40 px-4 py-8">
@@ -29,9 +33,21 @@ templ LoginPage(data models.TemplateData) {
 				@card.Content() {
 					if flash != "" {
 						<div class="mb-4">
-							@alert.Alert(alert.Props{Variant: alert.VariantDestructive}) {
-								@alert.Description() {
-									{ flash }
+							if isSuccess {
+								@alert.Alert(alert.Props{
+									Class: "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+								}) {
+									@alert.Description(alert.DescriptionProps{
+										Class: "text-emerald-700 dark:text-emerald-400",
+									}) {
+										{ flash }
+									}
+								}
+							} else {
+								@alert.Alert(alert.Props{Variant: alert.VariantDestructive}) {
+									@alert.Description() {
+										{ flash }
+									}
 								}
 							}
 						</div>

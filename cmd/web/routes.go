@@ -32,9 +32,11 @@ func (app *application) routes() http.Handler {
 		r.Get("/", app.homePageHandler)
 		r.Get("/login", app.loginPageHandler)
 		r.Post("/login", app.loginPostHandler)
+		r.Get("/register", app.registerPageHandler)
+		r.Post("/register", app.registerPagePostHandler)
 
 		// Public QR/certificate verification route (no auth required)
-		// r.Get("/verify/{certID}", app.verifyCertificateHandler)
+		r.Get("/verify/{certID}", app.verifyCertificateHandler)
 
 		// Any logged-in user (Technician or Inspector)
 		r.Group(func(r chi.Router) {
@@ -44,10 +46,10 @@ func (app *application) routes() http.Handler {
 			r.Get("/dashboard", app.dashboardHandler)
 			r.Get("/instruments/new", app.newInstrumentFormHandler)
 			r.Post("/instruments", app.createInstrumentPostHandler)
-			// r.Get(
-			// 	"/certificates/{certID}/download",
-			// 	app.downloadCertificateHandler,
-			// )
+			r.Get(
+				"/certificates/{certID}/download",
+				app.downloadCertificateHandler,
+			)
 		})
 
 		// Inspector-only actions
@@ -55,16 +57,20 @@ func (app *application) routes() http.Handler {
 			r.Use(app.requireAuth)
 			r.Use(app.requireRole(models.RoleInspector))
 
-			// r.Get("/queue", app.inspectorQueueHandler)
-			// r.Post(
-			// 	"/instruments/{id}/approve",
-			// 	app.approveInstrumentPostHandler,
-			// )
-			// r.Post("/instruments/{id}/reject", app.rejectInstrumentPostHandler)
-			// r.Post(
-			// 	"/certificates/{certID}/revoke",
-			// 	app.revokeCertificatePostHandler,
-			// )
+			r.Get("/instruments/{id}/review", app.reviewInstrumentPageHandler)
+
+			r.Get("/queue", app.inspectorQueueHandler)
+
+			r.Post(
+				"/instruments/{id}/approve",
+				app.approveInstrumentPostHandler,
+			)
+			r.Post("/instruments/{id}/reject", app.rejectInstrumentPostHandler)
+
+			r.Post(
+				"/certificates/{certID}/revoke",
+				app.revokeCertificatePostHandler,
+			)
 		})
 	})
 
