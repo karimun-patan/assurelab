@@ -62,6 +62,14 @@ wgo -file=.go -file=.templ -xfile=_templ.go \
   templ generate ./ui/... :: go run ./cmd/web -db-dsn="$POSTGRES_DSN" $@
 """
 
+[tasks.build]
+description = "Generate UI assets and build the Go binary"
+depends = ["ui:generate"]
+run = [
+  "mkdir -p bin",
+  "go build -o bin/web ./cmd/web",
+]
+
 # Postgres Migrations with jackc/tern tasks
 [tasks."db:status"]
 description = "Show current migration status"
